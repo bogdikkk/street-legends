@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#090909">
+<title>STREET LEGENDS</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:#090909;
+  --panel:#141414;
+  --panel2:#1c1c1c;
+  --white:#f5f5f5;
+  --muted:#858585;
+  --line:#292929;
+  --green:#b7f5c5;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--white);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  min-height:100vh;padding-bottom:90px;
+}
+button{font:inherit;cursor:pointer}
+.app{max-width:520px;margin:auto;padding:18px 17px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+.brand{font-size:17px;font-weight:900;letter-spacing:2px}
+.brand span{display:block;color:#777;font-size:8px;letter-spacing:3px;margin-top:4px}
+.profile{text-align:right;font-size:11px;color:var(--muted)}
+.profile strong{display:block;color:white;font-size:14px;margin-top:4px}
+.stats{display:flex;gap:8px;margin-bottom:23px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px;flex:1}
+.stat small{display:block;color:var(--muted);font-size:10px;margin-bottom:6px}
+.stat b{font-size:16px}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:22px 0 13px}
+.section-title h2{font-size:16px;margin:0;letter-spacing:.5px}
+.section-title span{font-size:10px;color:var(--muted)}
+.car-card{
+  background:linear-gradient(145deg,#f0f0f0,#bdbdbd);
+  border-radius:18px;color:#111;overflow:hidden;position:relative;
+  min-height:235px;padding:17px 16px 13px;
+}
+.car-card:after{
+  content:"";position:absolute;inset:auto 0 0;height:65px;
+  background:linear-gradient(transparent,rgba(0,0,0,.12));pointer-events:none;
+}
+.car-top{display:flex;justify-content:space-between;position:relative;z-index:1}
+.car-top small{font-size:9px;letter-spacing:2px;font-weight:800}
+.car-top span{font-size:9px;border:1px solid #777;padding:5px 8px;border-radius:20px}
+.car-art{height:130px;display:flex;align-items:center;justify-content:center}
+.car-art svg{width:100%;max-width:390px;height:125px;filter:drop-shadow(0 10px 5px #5557)}
+.car-bottom{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:end}
+.car-name{font-size:19px;font-weight:900;letter-spacing:.5px}
+.car-class{font-size:9px;color:#555;margin-top:4px;letter-spacing:1px}
+.car-power{text-align:right;font-size:10px;color:#555}
+.car-power b{display:block;color:#111;font-size:17px}
+.actions{display:flex;gap:9px;margin-top:12px}
+.btn{
+  border:0;border-radius:11px;padding:14px 12px;font-weight:800;
+  font-size:11px;letter-spacing:.5px;flex:1;
+}
+.btn-white{background:#f2f2f2;color:#111}
+.btn-dark{background:#202020;color:white;border:1px solid #333}
+.btn:active{transform:scale(.98)}
+.page{display:none}
+.page.active{display:block}
+.nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:10;
+  display:flex;justify-content:space-around;
+  background:rgba(13,13,13,.96);border-top:1px solid #292929;
+  padding:10px 5px calc(10px + env(safe-area-inset-bottom));
+  backdrop-filter:blur(15px);
+}
+.nav button{background:none;border:0;color:#777;font-size:9px;flex:1;padding:5px 0}
+.nav button.active{color:white}
+.nav i{display:block;font-style:normal;font-size:19px;margin-bottom:4px}
+.car-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.car-item,.upgrade,.case-card,.race-card{
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;
+}
+.car-item.selected{border-color:#eee}
+.car-item h3{font-size:13px;margin:9px 0 4px}
+.car-item p{font-size:10px;color:var(--muted);margin:0 0 12px}
+.car-mini{height:65px;background:#dedede;border-radius:9px;display:flex;align-items:center;justify-content:center}
+.car-mini svg{width:95%;height:55px}
+.car-item button{width:100%;padding:10px;border:0;border-radius:8px;background:#eee;color:#111;font-size:10px;font-weight:800}
+.upgrade{margin-bottom:10px}
+.upgrade-row{display:flex;justify-content:space-between;align-items:center}
+.upgrade h3{font-size:13px;margin:0 0 5px}
+.upgrade p{font-size:10px;color:var(--muted);margin:0}
+.upgrade button{background:#eee;border:0;border-radius:8px;padding:10px;font-weight:800;font-size:10px}
+.case-card{text-align:center;padding:25px 15px}
+.case-icon{font-size:60px;margin:12px}
+.case-card h3{margin:8px}
+.case-card p{color:var(--muted);font-size:11px}
+.race-card{text-align:center;padding:22px 15px}
+.race-number{font-size:65px;font-weight:900;letter-spacing:-3px;margin:15px}
+.race-status{font-size:11px;color:var(--muted);min-height:18px}
+.race-button{width:100%;margin-top:17px;padding:19px;border:0;border-radius:12px;background:#eee;color:#111;font-size:15px;font-weight:900}
+.race-button:disabled{opacity:.35}
+.bar{height:5px;background:#292929;border-radius:10px;margin-top:12px;overflow:hidden}
+.bar div{height:100%;background:#eee;width:0;transition:width .3s}
+.notice{color:var(--muted);font-size:10px;line-height:1.6;margin-top:14px}
+.empty{text-align:center;color:var(--muted);padding:30px;font-size:12px}
+.toast{
+ position:fixed;top:18px;left:50%;transform:translate(-50%,-20px);
+ background:#eee;color:#111;padding:12px 18px;border-radius:10px;
+ font-size:12px;font-weight:700;opacity:0;transition:.25s;z-index:30;
+ pointer-events:none;white-space:nowrap
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div class="app">
+<header class="top">
+  <div class="brand">STREET LEGENDS<span>RACE • UPGRADE • WIN</span></div>
+  <div class="profile">ИГРОК<strong id="level">УРОВЕНЬ 1</strong></div>
+</header>
+<div class="stats">
+  <div class="stat"><small>БАЛАНС</small><b id="balance">5 000 ₽</b></div>
+  <div class="stat"><small>ОПЫТ</small><b id="xp">0 XP</b></div>
+  <div class="stat"><small>ПОБЕДЫ</small><b id="wins">0</b></div>
+</div>
+<section class="page active" id="garage">
+  <div class="section-title"><h2>МОЙ ГАРАЖ</h2><span id="carCount">1 АВТОМОБИЛЬ</span></div>
+  <div class="car-card">
+    <div class="car-top"><small>STREET LEGENDS / GARAGE</small><span id="carRarity">CLASSIC</span></div>
+    <div class="car-art" id="mainCarArt"></div>
+    <div class="car-bottom">
+      <div><div class="car-name" id="carName">BMW M3 E30</div><div class="car-class" id="carClass">GERMAN CLASSIC</div></div>
+      <div class="car-power"><b id="carPower">215 HP</b>МОЩНОСТЬ</div>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-white" onclick="showPage('race')">НАЧАТЬ ГОНКУ</button>
+    <button class="btn btn-dark" onclick="showPage('upgrade')">УЛУЧШИТЬ</button>
+  </div>
+  <div class="section-title"><h2>МОИ АВТОМОБИЛИ</h2><span>КОЛЛЕКЦИЯ</span></div>
+  <div class="car-list" id="myCars"></div>
+</section>
+<section class="page" id="shop">
+  <div class="section-title"><h2>АВТОСАЛОН</h2><span>ВЫБЕРИ СВОЙ АВТОМОБИЛЬ</span></div>
+  <div class="car-list" id="shopCars"></div>
+</section>
+<section class="page" id="upgrade">
+  <div class="section-title"><h2>ТЮНИНГ</h2><span id="upgradeCarName">ТВОЙ АВТОМОБИЛЬ</span></div>
+  <div class="car-card">
+    <div class="car-top"><small>PERFORMANCE LAB</small><span>UPGRADE</span></div>
+    <div class="car-art" id="upgradeArt"></div>
+    <div class="car-bottom"><div><div class="car-name" id="upgradeName">BMW M3 E30</div><div class="car-class">ТВОЯ КОНФИГУРАЦИЯ</div></div><div class="car-power"><b id="upgradePower">215 HP</b>МОЩНОСТЬ</div></div>
+  </div>
+  <div class="section-title"><h2>УЛУЧШЕНИЯ</h2><span>ПОВЫШАЙ ХАРАКТЕРИСТИКИ</span></div>
+  <div id="upgradeList"></div>
+</section>
+<section class="page" id="cases">
+  <div class="section-title"><h2>КЕЙСЫ</h2><span>ОТКРЫВАЙ И ПОЛУЧАЙ НАГРАДЫ</span></div>
+  <div class="case-card">
+    <div style="font-size:9px;letter-spacing:3px;color:#999">STARTER CASE</div>
+    <div class="case-icon">▣</div>
+    <h3>STREET CASE</h3>
+    <p>Внутри игровая валюта и бонусы опыта.</p>
+    <h2>500 ₽</h2>
+    <button class="btn btn-white" style="width:100%;margin-top:10px" onclick="openCase()">ОТКРЫТЬ КЕЙС</button>
+  </div>
+  <p class="notice">Награды в этой версии виртуальные и не имеют денежной стоимости.</p>
+</section>
+<section class="page" id="race">
+  <div class="section-title"><h2>УЛИЧНЫЕ ГОНКИ</h2><span>TIME ATTACK</span></div>
+  <div class="race-card">
+    <div style="font-size:10px;letter-spacing:3px;color:#999">READY TO RACE?</div>
+    <div class="race-number" id="raceNumber">3</div>
+    <div class="race-status" id="raceStatus">Нажми «ПОДГОТОВИТЬСЯ» для начала гонки.</div>
+    <button class="race-button" id="raceButton" onclick="raceAction()">ПОДГОТОВИТЬСЯ</button>
+  </div>
+  <div class="section-title"><h2>ТВОЯ МАШИНА</h2><span id="raceCarName">BMW M3 E30</span></div>
+  <div class="stat"><small>МОЩНОСТЬ</small><b id="raceCarPower">215 HP</b></div>
+  <p class="notice">После обратного отсчёта дождись сигнала «СТАРТ» и нажми кнопку как можно быстрее. Чем точнее реакция, тем выше награда.</p>
+</section>
+</div>
+<nav class="nav">
+<button class="active" onclick="showPage('garage',this)"><i>▤</i>ГАРАЖ</button>
+<button onclick="showPage('shop',this)"><i>◇</i>АВТОСАЛОН</button>
+<button onclick="showPage('upgrade',this)"><i>⚙</i>ТЮНИНГ</button>
+<button onclick="showPage('cases',this)"><i>▣</i>КЕЙСЫ</button>
+<button onclick="showPage('race',this)"><i>⌁</i>ГОНКА</button>
+</nav>
+<script>
+const tg=window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();}
+const cars=[
+ {id:"bmw",name:"BMW M3 E30",brand:"BMW",class:"GERMAN CLASSIC",rarity:"CLASSIC",power:215,price:0},
+ {id:"lada",name:"LADA NIVA",brand:"LADA",class:"RUSSIAN LEGEND",rarity:"CLASSIC",power:83,price:2500},
+ {id:"audi",name:"AUDI RS6",brand:"AUDI",class:"GERMAN SPORT",rarity:"SPORT",power:600,price:12000},
+ {id:"mercedes",name:"MERCEDES C63",brand:"MERCEDES",class:"GERMAN SPORT",rarity:"SPORT",power:510,price:18000},
+ {id:"mclaren",name:"McLAREN 720S",brand:"McLAREN",class:"SUPERCAR",rarity:"ELITE",power:720,price:45000},
+ {id:"bugatti",name:"BUGATTI CHIRON",brand:"BUGATTI",class:"HYPERCAR",rarity:"LEGENDARY",power:1500,price:100000}
+];
+function carSVG(){
+return `<svg viewBox="0 0 380 130" xmlns="http://www.w3.org/2000/svg">
+<ellipse cx="190" cy="111" rx="145" ry="8" fill="#777" opacity=".35"/>
+<path d="M37 87 L49 72 Q57 68 83 65 L116 39 Q126 31 146 30 L236 30 Q255 31 268 46 L294 69 L331 76 Q344 79 347 91 L343 101 L33 101Z" fill="#171717"/>
+<path d="M126 42 Q135 35 148 35 L232 35 Q246 36 258 50 L275 67 L100 67Z" fill="#777"/>
+<path d="M155 38 L151 65 M235 38 L250 65" stroke="#333" stroke-width="3"/>
+<path d="M48 77 L83 72 L101 78 L88 87 L43 88Z" fill="#eee"/>
+<path d="M294 76 L337 84 L339 92 L305 91Z" fill="#ddd"/>
+<circle cx="103" cy="99" r="20" fill="#111"/><circle cx="103" cy="99" r="10" fill="#aaa"/><circle cx="103" cy="99" r="4" fill="#333"/>
+<circle cx="291" cy="99" r="20" fill="#111"/><circle cx="291" cy="99" r="10" fill="#aaa"/><circle cx="291" cy="99" r="4" fill="#333"/>
+<path d="M43 93 L341 93" stroke="#555" stroke-width="2"/>
+</svg>`;
+}
+let state={
+ balance:5000,xp:0,wins:0,owned:["bmw"],selected:"bmw",
+ upgrades:{bmw:{engine:0,turbo:0,tires:0}}
+};
+try{
+ const saved=JSON.parse(localStorage.getItem("streetLegendsSave"));
+ if(saved)state={...state,...saved};
+}catch(e){}
+function save(){localStorage.setItem("streetLegendsSave",JSON.stringify(state));}
+function selectedCar(){return cars.find(c=>c.id===state.selected)||cars[0];}
+function power(c){let u=state.upgrades[c.id]||{};return c.power+(u.engine||0)*35+(u.turbo||0)*60+(u.tires||0)*10;}
+function money(n){return Math.floor(n).toLocaleString("ru-RU")+" ₽";}
+function toast(t){
+ const el=document.getElementById("toast");el.textContent=t;el.classList.add("show");
+ setTimeout(()=>el.classList.remove("show"),1900);
+ if(tg)tg.HapticFeedback?.notificationOccurred("success");
+}
+function refresh(){
+ const c=selectedCar();
+ document.getElementById("balance").textContent=money(state.balance);
+ document.getElementById("xp").textContent=state.xp+" XP";
+ document.getElementById("wins").textContent=state.wins;
+ document.getElementById("level").textContent="УРОВЕНЬ "+(1+Math.floor(state.xp/500));
+ document.getElementById("carName").textContent=c.name;
+ document.getElementById("carClass").textContent=c.class;
+ document.getElementById("carRarity").textContent=c.rarity;
+ document.getElementById("carPower").textContent=power(c)+" HP";
+ document.getElementById("mainCarArt").innerHTML=carSVG();
+ document.getElementById("carCount").textContent=state.owned.length+" АВТОМОБИЛЬ";
+ document.getElementById("upgradeCarName").textContent=c.name;
+ document.getElementById("upgradeName").textContent=c.name;
+ document.getElementById("upgradePower").textContent=power(c)+" HP";
+ document.getElementById("upgradeArt").innerHTML=carSVG();
+ document.getElementById("raceCarName").textContent=c.name;
+ document.getElementById("raceCarPower").textContent=power(c)+" HP";
+ renderMyCars();renderShop();renderUpgrades();save();
+}
+function renderMyCars(){
+ document.getElementById("myCars").innerHTML=state.owned.map(id=>{
+ const c=cars.find(x=>x.id===id);if(!c)return "";
+ return `<div class="car-item ${id===state.selected?"selected":""}">
+ <div class="car-mini">${carSVG()}</div><h3>${c.name}</h3>
+ <p>${power(c)} HP · ${c.rarity}</p>
+ <button onclick="selectCar('${id}')">${id===state.selected?"ВЫБРАНА":"ВЫБРАТЬ"}</button></div>`;
+ }).join("");
+}
+function renderShop(){
+ document.getElementById("shopCars").innerHTML=cars.map(c=>{
+ const owned=state.owned.includes(c.id);
+ return `<div class="car-item"><div class="car-mini">${carSVG()}</div>
+ <h3>${c.name}</h3><p>${c.power} HP · ${c.rarity}</p>
+ <button onclick="${owned?`selectCar('${c.id}')`:`buyCar('${c.id}')`}">${owned?(state.selected===c.id?"В ГАРАЖЕ":"ВЫБРАТЬ"):money(c.price)}</button></div>`;
+ }).join("");
+}
+function selectCar(id){
+ if(!state.owned.includes(id))return;
+ state.selected=id;refresh();toast("Автомобиль выбран");
+}
+function buyCar(id){
+ const c=cars.find(x=>x.id===id);
+ if(state.owned.includes(id))return selectCar(id);
+ if(state.balance<c.price){toast("Недостаточно средств");return;}
+ state.balance-=c.price;state.owned.push(id);
+ state.upgrades[id]={engine:0,turbo:0,tires:0};state.selected=id;
+ refresh();toast("Автомобиль приобретён!");
+}
+const upgradeData=[
+ {id:"engine",name:"ДВИГАТЕЛЬ",desc:"Увеличивает мощность",base:700,step:500,boost:35},
+ {id:"turbo",name:"ТУРБИНА",desc:"Серьёзный прирост мощности",base:1200,step:900,boost:60},
+ {id:"tires",name:"ШИНЫ",desc:"Улучшает сцепление",base:500,step:400,boost:10}
+];
+function renderUpgrades(){
+ const c=selectedCar();if(!state.upgrades[c.id])state.upgrades[c.id]={engine:0,turbo:0,tires:0};
+ document.getElementById("upgradeList").innerHTML=upgradeData.map(u=>{
+ const lvl=state.upgrades[c.id][u.id]||0;const cost=u.base+lvl*u.step;
+ return `<div class="upgrade"><div class="upgrade-row"><div><h3>${u.name} · УРОВЕНЬ ${lvl}</h3><p>${u.desc}</p></div>
+ <button onclick="upgrade('${u.id}')">УЛУЧШИТЬ · ${money(cost)}</button></div>
+ <div class="bar"><div style="width:${Math.min(100,lvl*20)}%"></div></div></div>`;
+ }).join("");
+}
+function upgrade(id){
+ const c=selectedCar(),u=upgradeData.find(x=>x.id===id);
+ const lvl=state.upgrades[c.id][id]||0,cost=u.base+lvl*u.step;
+ if(state.balance<cost){toast("Недостаточно средств");return;}
+ state.balance-=cost;state.upgrades[c.id][id]=lvl+1;
+ state.xp+=25;refresh();toast("Улучшение установлено");
+}
+function openCase(){
+ const cost=500;if(state.balance<cost){toast("Недостаточно средств");return;}
+ state.balance-=cost;
+ const reward=Math.random()<.7?Math.floor(250+Math.random()*450):Math.floor(700+Math.random()*900);
+ state.balance+=reward;state.xp+=30;refresh();
+ toast("Награда: "+money(reward));
+}
+function showPage(id,btn){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ else document.querySelectorAll(".nav button").forEach(b=>{if(b.getAttribute("onclick")?.includes("'"+id+"'"))b.classList.add("active")});
+ if(tg)tg.HapticFeedback?.selectionChanged();
+}
+let raceState="idle",raceTimer=null,raceStart=0;
+function raceAction(){
+ const btn=document.getElementById("raceButton");
+ const num=document.getElementById("raceNumber");
+ const status=document.getElementById("raceStatus");
+ if(raceState==="idle"||raceState==="done"){
+  raceState="countdown";btn.disabled=true;btn.textContent="ГОТОВЬСЯ";
+  let count=3;num.textContent=count;status.textContent="Приготовься к старту!";
+  raceTimer=setInterval(()=>{
+   count--;
+   if(count>0){num.textContent=count;if(tg)tg.HapticFeedback?.selectionChanged();}
+   else{
+    clearInterval(raceTimer);raceState="go";num.textContent="GO!";
+    status.textContent="ЖМИ СТАРТ!";
+    btn.disabled=false;btn.textContent="СТАРТ!";
+    raceStart=Date.now();
+    raceTimer=setTimeout(()=>finishRace(false),1200);
+   }
+  },850);
+ }else if(raceState==="go"){
+  clearTimeout(raceTimer);
+  const reaction=Date.now()-raceStart;
+  finishRace(true,reaction);
+ }
+}
+function finishRace(success,reaction=9999){
+ const btn=document.getElementById("raceButton");
+ const num=document.getElementById("raceNumber");
+ const status=document.getElementById("raceStatus");
+ raceState="done";btn.disabled=false;btn.textContent="ЕЩЁ ОДНА ГОНКА";
+ if(success){
+  let reward=reaction<250?1200:reaction<450?800:reaction<700?500:250;
+  state.balance+=reward;state.xp+=100;state.wins++;
+  num.textContent=reaction+" ms";
+  status.textContent="ФИНИШ! Награда: "+money(reward);
+  toast("Победа! +"+money(reward));
+ }else{
+  num.textContent="MISS";
+  status.textContent="Ты не успел! Попробуй ещё раз.";
+  toast("Старт пропущен");
+ }
+ refresh();
+}
+refresh();
+</script>
+</body>
+</html>
